@@ -1,0 +1,98 @@
+import { notFound } from "next/navigation"
+import type { Metadata } from "next"
+
+import { getCollegeBySlug, getRelatedColleges } from "@/server/colleges/queries"
+import { Separator } from "@/components/ui/separator"
+import { CollegeDetailHeader } from "@/components/colleges/college-detail-header"
+import { CollegeCourseList } from "@/components/colleges/college-course-list"
+import { CollegeReviewList } from "@/components/colleges/college-review-list"
+import { CollegeCard } from "@/components/colleges/college-card"
+
+type Props = {
+  params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const college = await getCollegeBySlug(slug)
+  if (!college) {
+    return { title: "College not found | College Discovery Platform" }
+  }
+  return {
+    title: `${college.name} | College Discovery Platform`,
+    description: college.description,
+  }
+}
+
+const ALLOWED_LIST_PARAM_KEYS = new Set([
+  "page",
+  "q",
+  "state",
+  "ratingMin",
+  "feesMin",
+  "feesMax",
+  "sort",
+])
+
+function buildBackHref(from: string | string[] | undefined): string {
+  const raw = Array.isArray(from) ? from[0] : from
+  if (!raw) return "/colleges"
+  const incoming = new URLSearchParams(raw)
+  const clean = new URLSearchParams()
+  for (const [key, value] of incoming) {
+    if (ALLOWED_LIST_PARAM_KEYS.has(key)) clean.append(key, value)
+  }
+  const qs = clean.toString()
+  return qs ? `/colleges?${qs}` : "/colleges"
+}
+
+export default async function CollegeDetailPage({
+  params,
+  searchParams,
+}: Props) {
+  const { slug } = await params
+  const { from } = await searchParams
+
+  const college = await getCollegeBySlug(slug)
+  if (!college) notFound()
+
+  const [relatedColleges] = await Promise.all([
+    getRelatedColleges(slug, college.state),
+  ])
+
+  const backHref = buildBackHref(from)
+
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
+      <CollegeDetailHeader college={college} backHref={backHref} />
+
+      <Separator className="my-10" />
+
+      <CollegeCourseList courses={college.courses} />
+
+      <Separator className="my-10" />
+
+      <CollegeReviewList reviews={college.reviews} />
+
+      {relatedColleges.length > 0 && (
+        <>
+          <Separator className="my-10" />
+          <section>
+            <h2 className="text-xl font-semibold tracking-tight">
+              Related Colleges
+            </h2>
+            <p className="text-muted-foreground mt-1 text-sm">
+              Other colleges in {college.state}
+            </p>
+            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedColleges.map((related) => (
+                <CollegeCard key={related.id} college={related} />
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+    </main>
+  )
+}

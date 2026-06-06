@@ -20,9 +20,14 @@ const feesFormatter = new Intl.NumberFormat("en-IN", {
 
 type CollegeCardProps = {
   college: College
+  listQuery?: string
 }
 
-export function CollegeCard({ college }: CollegeCardProps) {
+export function CollegeCard({ college, listQuery }: CollegeCardProps) {
+  const href = listQuery
+    ? `/colleges/${college.slug}?from=${encodeURIComponent(listQuery)}`
+    : `/colleges/${college.slug}`
+
   return (
     <Card className="h-full">
       <div className="relative aspect-video w-full overflow-hidden">
@@ -36,7 +41,7 @@ export function CollegeCard({ college }: CollegeCardProps) {
       </div>
       <CardHeader>
         <CardTitle>
-          <Link href={`/colleges/${college.slug}`} className="hover:underline">
+          <Link href={href} className="hover:underline">
             {college.name}
           </Link>
         </CardTitle>

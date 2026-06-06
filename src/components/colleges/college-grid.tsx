@@ -9,6 +9,29 @@ import {
 import { CollegeCard } from "@/components/colleges/college-card"
 import { EmptyState } from "@/components/colleges/empty-state"
 
+const LIST_PARAM_KEYS = new Set([
+  "page",
+  "q",
+  "state",
+  "ratingMin",
+  "feesMin",
+  "feesMax",
+  "sort",
+])
+
+function buildListQueryString(searchParams: SearchParams): string {
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (!LIST_PARAM_KEYS.has(key) || value === undefined) continue
+    if (Array.isArray(value)) {
+      value.forEach((v) => params.append(key, v))
+    } else {
+      params.set(key, value)
+    }
+  }
+  return params.toString()
+}
+
 type CollegeGridProps = {
   colleges: College[]
   currentPage: number
@@ -69,10 +92,12 @@ export function CollegeGrid({
     )
   }
 
+  const listQuery = buildListQueryString(searchParams)
+
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {colleges.map((college) => (
-        <CollegeCard key={college.id} college={college} />
+        <CollegeCard key={college.id} college={college} listQuery={listQuery} />
       ))}
     </div>
   )

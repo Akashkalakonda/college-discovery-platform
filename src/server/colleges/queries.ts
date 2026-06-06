@@ -1,3 +1,5 @@
+import { cache } from "react"
+
 import { Prisma } from "@prisma/client"
 
 import { prisma } from "@/lib/prisma"
@@ -56,6 +58,28 @@ export async function getCollegeListPage(filters: CollegeListFilters) {
     totalPages: Math.max(1, Math.ceil(totalCount / PAGE_SIZE)),
     totalCount,
   }
+}
+
+export type CollegeDetail = NonNullable<
+  Awaited<ReturnType<typeof getCollegeBySlug>>
+>
+
+export const getCollegeBySlug = cache(async (slug: string) => {
+  return prisma.college.findUnique({
+    where: { slug },
+    include: {
+      courses: { orderBy: { id: "asc" } },
+      reviews: { orderBy: { createdAt: "desc" } },
+    },
+  })
+})
+
+export async function getRelatedColleges(currentSlug: string, state: string) {
+  return prisma.college.findMany({
+    where: { state, slug: { not: currentSlug } },
+    orderBy: [{ rating: "desc" }, { id: "asc" }],
+    take: 3,
+  })
 }
 
 export async function getCollegeStates() {

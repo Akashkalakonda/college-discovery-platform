@@ -31,9 +31,10 @@ Setup requires a `.env` (see `.env.example`) with a Neon Postgres connection (`D
 
 **Stack**: Next.js 15 App Router (React 19, TypeScript), Tailwind CSS v4, shadcn/ui (`base-nova` style, see `components.json`), Prisma 6 against Neon Postgres, Auth.js v5 (`next-auth@beta`) with database sessions, Zod for validation.
 
-**Auth**: Google OAuth is the *only* configured provider — there is no credentials/password flow, and none should be added casually (no password hashing infra exists). Config lives in `src/auth.ts` (exports `handlers`, `auth`, `signIn`, `signOut` from `NextAuth(...)` with `PrismaAdapter` and `session.strategy = "database"`). The catch-all route at `src/app/api/auth/[...nextauth]/route.ts` just re-exports `handlers.GET`/`handlers.POST`.
+**Auth**: Google OAuth is the _only_ configured provider — there is no credentials/password flow, and none should be added casually (no password hashing infra exists). Config lives in `src/auth.ts` (exports `handlers`, `auth`, `signIn`, `signOut` from `NextAuth(...)` with `PrismaAdapter` and `session.strategy = "database"`). The catch-all route at `src/app/api/auth/[...nextauth]/route.ts` just re-exports `handlers.GET`/`handlers.POST`.
 
 **Database / Prisma**: `src/lib/prisma.ts` is the canonical singleton client (guards against multiple instances in dev via `globalThis`). `src/server/db/prisma.ts` is a thin re-export of the same singleton — both exist, prefer importing from `@/lib/prisma`. The schema (`prisma/schema.prisma`) has two halves:
+
 - **Auth.js models** (`User`, `Account`, `Session`, `VerificationToken`) — standard Auth.js/Prisma adapter shape, database-session strategy.
 - **Domain models** (`College`, `Course`, `Review`, `SavedCollege`) — `College` is the hub, with `slug`-based lookups (indexed), `Course`/`Review` cascade-delete from their parent college, and `SavedCollege` is a join table on `(userId, collegeId)`.
 
@@ -41,7 +42,7 @@ Seed data lives in `prisma/seed-data/colleges.ts` (typed via `CollegeSeed`) and 
 
 **Comparison feature** (not yet built): per the README, comparison must stay **URL-based** (e.g. `/compare?ids=1,2,3`) — there is intentionally no `CompareSet` model or persisted comparison state. Don't add one.
 
-**Predictor Tool** (not yet built): planned as a *separate future feature module* — don't fold it into existing structures preemptively.
+**Predictor Tool** (not yet built): planned as a _separate future feature module_ — don't fold it into existing structures preemptively.
 
 **UI components**: shadcn/ui primitives live in `src/components/ui/` (generated via the shadcn CLI per `components.json` — regenerate/add via that tool rather than hand-rolling duplicates). `src/lib/utils.ts` exports the standard `cn()` class-merge helper. Global styles/theme tokens (oklch palette, radii, sidebar/chart colors) are in `src/app/globals.css`, layered through Tailwind v4 `@theme inline`.
 
