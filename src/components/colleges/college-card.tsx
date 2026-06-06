@@ -1,0 +1,61 @@
+import Image from "next/image"
+import Link from "next/link"
+import type { College } from "@prisma/client"
+
+import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+
+const feesFormatter = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+})
+
+type CollegeCardProps = {
+  college: College
+}
+
+export function CollegeCard({ college }: CollegeCardProps) {
+  return (
+    <Card className="h-full">
+      <div className="relative aspect-video w-full overflow-hidden">
+        <Image
+          src={college.imageUrl}
+          alt={college.name}
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className="object-cover"
+        />
+      </div>
+      <CardHeader>
+        <CardTitle>
+          <Link href={`/colleges/${college.slug}`} className="hover:underline">
+            {college.name}
+          </Link>
+        </CardTitle>
+        <CardDescription>
+          {college.location}, {college.state}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-2">
+        <Badge variant="secondary">★ {college.rating.toFixed(1)}</Badge>
+        <Badge variant="outline">
+          {college.placements.toFixed(0)}% placements
+        </Badge>
+        <Badge variant="outline">{feesFormatter.format(college.fees)}/yr</Badge>
+      </CardContent>
+      <CardFooter>
+        <p className="text-muted-foreground line-clamp-2 text-sm">
+          {college.description}
+        </p>
+      </CardFooter>
+    </Card>
+  )
+}
