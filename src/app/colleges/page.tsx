@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 
 import { collegeListSearchParamsSchema } from "@/lib/validations"
-import { getCollegeListPage } from "@/server/colleges/queries"
+import { getCollegeListPage, getCollegeStates } from "@/server/colleges/queries"
+import { CollegeFilterBar } from "@/components/colleges/college-filter-bar"
 import { CollegeGrid } from "@/components/colleges/college-grid"
 import { CollegePagination } from "@/components/colleges/college-pagination"
 
@@ -18,26 +19,46 @@ export default async function CollegesPage({
   searchParams,
 }: CollegesPageProps) {
   const rawSearchParams = await searchParams
-  const { page } = collegeListSearchParamsSchema.parse(rawSearchParams)
+  const params = collegeListSearchParamsSchema.parse(rawSearchParams)
 
-  const { colleges, currentPage, totalPages, totalCount } =
-    await getCollegeListPage(page)
+  const [{ colleges, currentPage, totalPages, totalCount }, states] =
+    await Promise.all([getCollegeListPage(params), getCollegeStates()])
+
+  const hasActiveFilters = Boolean(
+    params.q ||
+    params.state ||
+    params.ratingMin !== undefined ||
+    params.feesMin !== undefined ||
+    params.feesMax !== undefined ||
+    params.sort
+  )
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-12">
       <div className="mb-8">
         <p className="text-muted-foreground text-sm font-medium">Explore</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight">Colleges</h1>
-        <p className="text-muted-foreground mt-2 text-sm">
-          {totalCount} {totalCount === 1 ? "college" : "colleges"} found
-        </p>
       </div>
 
-      <CollegeGrid
-        colleges={colleges}
-        currentPage={currentPage}
-        totalCount={totalCount}
-      />
+      <CollegeFilterBar states={states} />
+
+      {(totalCount > 0 || hasActiveFilters) && (
+        <p className="text-muted-foreground mt-6 text-sm">
+          {totalCount === 0
+            ? "No colleges match your search"
+            : `${totalCount} ${totalCount === 1 ? "college" : "colleges"} found`}
+        </p>
+      )}
+
+      <div className="mt-4">
+        <CollegeGrid
+          colleges={colleges}
+          currentPage={currentPage}
+          totalCount={totalCount}
+          hasActiveFilters={hasActiveFilters}
+          searchParams={rawSearchParams}
+        />
+      </div>
 
       <CollegePagination
         currentPage={currentPage}

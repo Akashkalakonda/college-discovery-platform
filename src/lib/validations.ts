@@ -1,16 +1,40 @@
 import { z } from "zod"
 
+export const COLLEGE_SORT_OPTIONS = [
+  "rating-desc",
+  "fees-asc",
+  "fees-desc",
+  "name-asc",
+] as const
+
+export type CollegeSortOption = (typeof COLLEGE_SORT_OPTIONS)[number]
+
 /**
- * Shape reserves `q`, `state`, and `sort` for future search/filter/sort work
- * so the listing route's URL contract won't need to change later — only
- * `page` is read by the listing query today, the rest parse-and-ignore.
+ * `feesMin`/`feesMax` are normalized post-parse: an inverted range (min > max)
+ * is dropped rather than rejected, keeping with this schema's parse-and-recover
+ * approach (see `.catch()` below) so a malformed URL never throws — it just
+ * falls back to "no filter" for that field.
  */
-export const collegeListSearchParamsSchema = z.object({
-  page: z.coerce.number().int().min(1).catch(1),
-  q: z.string().trim().min(1).max(200).optional().catch(undefined),
-  state: z.string().trim().min(1).max(100).optional().catch(undefined),
-  sort: z.string().trim().min(1).max(50).optional().catch(undefined),
-})
+export const collegeListSearchParamsSchema = z
+  .object({
+    page: z.coerce.number().int().min(1).catch(1),
+    q: z.string().trim().min(1).max(200).optional().catch(undefined),
+    state: z.string().trim().min(1).max(100).optional().catch(undefined),
+    ratingMin: z.coerce.number().min(0).max(5).optional().catch(undefined),
+    feesMin: z.coerce.number().int().min(0).optional().catch(undefined),
+    feesMax: z.coerce.number().int().min(0).optional().catch(undefined),
+    sort: z.enum(COLLEGE_SORT_OPTIONS).optional().catch(undefined),
+  })
+  .transform(({ feesMin, feesMax, ...rest }) => {
+    const feesRangeIsValid =
+      feesMin === undefined || feesMax === undefined || feesMin <= feesMax
+
+    return {
+      ...rest,
+      feesMin: feesRangeIsValid ? feesMin : undefined,
+      feesMax: feesRangeIsValid ? feesMax : undefined,
+    }
+  })
 
 export type CollegeListSearchParams = z.infer<
   typeof collegeListSearchParamsSchema

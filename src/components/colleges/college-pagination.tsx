@@ -2,7 +2,7 @@ import Link from "next/link"
 
 import { Button, buttonVariants } from "@/components/ui/button"
 
-type SearchParams = Record<string, string | string[] | undefined>
+export type SearchParams = Record<string, string | string[] | undefined>
 
 type CollegePaginationProps = {
   currentPage: number
@@ -10,7 +10,7 @@ type CollegePaginationProps = {
   searchParams: SearchParams
 }
 
-function buildPageHref(searchParams: SearchParams, page: number) {
+export function buildPageHref(searchParams: SearchParams, page: number) {
   const params = new URLSearchParams()
 
   for (const [key, value] of Object.entries(searchParams)) {
