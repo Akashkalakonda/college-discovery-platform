@@ -70,7 +70,7 @@ export const colleges: CollegeSeed[] = [
     placements: 78,
     website: "https://example.edu/western-valley",
     imageUrl:
-      "https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80",
     courses: [
       { name: "B.Com Professional", duration: "3 years", fees: 155000 },
       { name: "BBA Finance", duration: "3 years", fees: 175000 },
