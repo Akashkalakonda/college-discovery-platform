@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeftIcon } from "lucide-react"
@@ -15,11 +16,15 @@ const feesFormatter = new Intl.NumberFormat("en-IN", {
 type CollegeDetailHeaderProps = {
   college: College
   backHref: string
+  backLabel?: string
+  saveButton?: ReactNode
 }
 
 export function CollegeDetailHeader({
   college,
   backHref,
+  backLabel = "Back to results",
+  saveButton,
 }: CollegeDetailHeaderProps) {
   return (
     <div>
@@ -28,7 +33,7 @@ export function CollegeDetailHeader({
         className={buttonVariants({ variant: "ghost", size: "sm" })}
       >
         <ArrowLeftIcon className="size-4" />
-        Back to results
+        {backLabel}
       </Link>
 
       <div className="relative mt-6 aspect-video w-full overflow-hidden rounded-xl">
@@ -46,9 +51,12 @@ export function CollegeDetailHeader({
         <p className="text-muted-foreground text-sm font-medium">
           {college.location}, {college.state}
         </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight">
-          {college.name}
-        </h1>
+        <div className="mt-1 flex items-start justify-between gap-4">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {college.name}
+          </h1>
+          {saveButton && <div className="shrink-0 pt-1">{saveButton}</div>}
+        </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge variant="secondary">★ {college.rating.toFixed(1)}</Badge>
           <Badge variant="outline">

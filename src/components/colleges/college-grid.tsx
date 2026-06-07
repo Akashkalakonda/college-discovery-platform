@@ -8,6 +8,7 @@ import {
 } from "@/components/colleges/college-pagination"
 import { CollegeCard } from "@/components/colleges/college-card"
 import { EmptyState } from "@/components/colleges/empty-state"
+import { SaveButton } from "@/components/saved/save-button"
 
 const LIST_PARAM_KEYS = new Set([
   "page",
@@ -38,6 +39,8 @@ type CollegeGridProps = {
   totalCount: number
   hasActiveFilters: boolean
   searchParams: SearchParams
+  savedIds?: Set<number>
+  userId?: string | null
 }
 
 export function CollegeGrid({
@@ -46,6 +49,8 @@ export function CollegeGrid({
   totalCount,
   hasActiveFilters,
   searchParams,
+  savedIds,
+  userId,
 }: CollegeGridProps) {
   if (colleges.length === 0) {
     if (totalCount === 0) {
@@ -97,7 +102,18 @@ export function CollegeGrid({
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {colleges.map((college) => (
-        <CollegeCard key={college.id} college={college} listQuery={listQuery} />
+        <CollegeCard
+          key={college.id}
+          college={college}
+          listQuery={listQuery}
+          actions={
+            <SaveButton
+              collegeId={college.id}
+              isSaved={savedIds?.has(college.id) ?? false}
+              userId={userId ?? null}
+            />
+          }
+        />
       ))}
     </div>
   )

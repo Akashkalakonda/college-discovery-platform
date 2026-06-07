@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
 import type { College } from "@prisma/client"
@@ -21,9 +22,10 @@ const feesFormatter = new Intl.NumberFormat("en-IN", {
 type CollegeCardProps = {
   college: College
   listQuery?: string
+  actions?: ReactNode
 }
 
-export function CollegeCard({ college, listQuery }: CollegeCardProps) {
+export function CollegeCard({ college, listQuery, actions }: CollegeCardProps) {
   const href = listQuery
     ? `/colleges/${college.slug}?from=${encodeURIComponent(listQuery)}`
     : `/colleges/${college.slug}`
@@ -38,6 +40,9 @@ export function CollegeCard({ college, listQuery }: CollegeCardProps) {
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
           className="object-cover"
         />
+        {actions && (
+          <div className="absolute top-2 right-2 z-10">{actions}</div>
+        )}
       </div>
       <CardHeader>
         <CardTitle>

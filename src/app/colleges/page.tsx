@@ -1,7 +1,9 @@
 import type { Metadata } from "next"
 
+import { auth } from "@/auth"
 import { collegeListSearchParamsSchema } from "@/lib/validations"
 import { getCollegeListPage, getCollegeStates } from "@/server/colleges/queries"
+import { getSavedCollegeIds } from "@/server/saved/queries"
 import { CollegeFilterBar } from "@/components/colleges/college-filter-bar"
 import { CollegeGrid } from "@/components/colleges/college-grid"
 import { CollegePagination } from "@/components/colleges/college-pagination"
@@ -21,8 +23,11 @@ export default async function CollegesPage({
   const rawSearchParams = await searchParams
   const params = collegeListSearchParamsSchema.parse(rawSearchParams)
 
-  const [{ colleges, currentPage, totalPages, totalCount }, states] =
-    await Promise.all([getCollegeListPage(params), getCollegeStates()])
+  const [{ colleges, currentPage, totalPages, totalCount }, states, session] =
+    await Promise.all([getCollegeListPage(params), getCollegeStates(), auth()])
+
+  const userId = session?.user?.id ?? null
+  const savedIds = userId ? await getSavedCollegeIds(userId) : new Set<number>()
 
   const hasActiveFilters = Boolean(
     params.q ||
@@ -57,6 +62,8 @@ export default async function CollegesPage({
           totalCount={totalCount}
           hasActiveFilters={hasActiveFilters}
           searchParams={rawSearchParams}
+          savedIds={savedIds}
+          userId={userId}
         />
       </div>
 
