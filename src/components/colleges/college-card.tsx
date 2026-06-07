@@ -23,9 +23,15 @@ type CollegeCardProps = {
   college: College
   listQuery?: string
   actions?: ReactNode
+  matchScore?: number
 }
 
-export function CollegeCard({ college, listQuery, actions }: CollegeCardProps) {
+export function CollegeCard({
+  college,
+  listQuery,
+  actions,
+  matchScore,
+}: CollegeCardProps) {
   const href = listQuery
     ? `/colleges/${college.slug}?from=${encodeURIComponent(listQuery)}`
     : `/colleges/${college.slug}`
@@ -55,6 +61,9 @@ export function CollegeCard({ college, listQuery, actions }: CollegeCardProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-2">
+        {matchScore !== undefined && (
+          <Badge variant="default">{matchScore}% Match</Badge>
+        )}
         <Badge variant="secondary">★ {college.rating.toFixed(1)}</Badge>
         <Badge variant="outline">
           {college.placements.toFixed(0)}% placements

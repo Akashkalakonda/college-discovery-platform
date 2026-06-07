@@ -10,6 +10,7 @@ import { CollegeCourseList } from "@/components/colleges/college-course-list"
 import { CollegeReviewList } from "@/components/colleges/college-review-list"
 import { CollegeCard } from "@/components/colleges/college-card"
 import { SaveButton } from "@/components/saved/save-button"
+import { CompareButton } from "@/components/compare/compare-button"
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -36,6 +37,7 @@ const ALLOWED_LIST_PARAM_KEYS = new Set([
   "feesMin",
   "feesMax",
   "sort",
+  "compare",
 ])
 
 function buildBackHref(from: string | string[] | undefined): string {
@@ -79,11 +81,14 @@ export default async function CollegeDetailPage({
         backHref={backHref}
         backLabel={backLabel}
         saveButton={
-          <SaveButton
-            collegeId={college.id}
-            isSaved={savedIds.has(college.id)}
-            userId={userId}
-          />
+          <div className="flex items-center gap-2">
+            <SaveButton
+              collegeId={college.id}
+              isSaved={savedIds.has(college.id)}
+              userId={userId}
+            />
+            <CompareButton href={`/compare?ids=${college.id}`} />
+          </div>
         }
       />
 

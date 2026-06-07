@@ -9,7 +9,9 @@ import {
 import { CollegeCard } from "@/components/colleges/college-card"
 import { EmptyState } from "@/components/colleges/empty-state"
 import { SaveButton } from "@/components/saved/save-button"
+import { CompareButton } from "@/components/compare/compare-button"
 
+// Includes "compare" so it is preserved in the ?from= back-link
 const LIST_PARAM_KEYS = new Set([
   "page",
   "q",
@@ -18,6 +20,7 @@ const LIST_PARAM_KEYS = new Set([
   "feesMin",
   "feesMax",
   "sort",
+  "compare",
 ])
 
 function buildListQueryString(searchParams: SearchParams): string {
@@ -33,6 +36,31 @@ function buildListQueryString(searchParams: SearchParams): string {
   return params.toString()
 }
 
+function buildCompareToggleHref(
+  searchParams: SearchParams,
+  compareIds: number[],
+  collegeId: number
+): string | null {
+  const isInCompare = compareIds.includes(collegeId)
+  if (!isInCompare && compareIds.length >= 3) return null
+
+  const newIds = isInCompare
+    ? compareIds.filter((id) => id !== collegeId)
+    : [...compareIds, collegeId]
+
+  const params = new URLSearchParams()
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (key === "compare" || value === undefined) continue
+    if (Array.isArray(value)) value.forEach((v) => params.append(key, v))
+    else params.set(key, value)
+  }
+
+  if (newIds.length > 0) params.set("compare", newIds.join(","))
+
+  const qs = params.toString()
+  return qs ? `/colleges?${qs}` : "/colleges"
+}
+
 type CollegeGridProps = {
   colleges: College[]
   currentPage: number
@@ -41,6 +69,7 @@ type CollegeGridProps = {
   searchParams: SearchParams
   savedIds?: Set<number>
   userId?: string | null
+  compareIds?: number[]
 }
 
 export function CollegeGrid({
@@ -51,6 +80,7 @@ export function CollegeGrid({
   searchParams,
   savedIds,
   userId,
+  compareIds = [],
 }: CollegeGridProps) {
   if (colleges.length === 0) {
     if (totalCount === 0) {
@@ -101,20 +131,32 @@ export function CollegeGrid({
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {colleges.map((college) => (
-        <CollegeCard
-          key={college.id}
-          college={college}
-          listQuery={listQuery}
-          actions={
-            <SaveButton
-              collegeId={college.id}
-              isSaved={savedIds?.has(college.id) ?? false}
-              userId={userId ?? null}
-            />
-          }
-        />
-      ))}
+      {colleges.map((college) => {
+        const compareHref = buildCompareToggleHref(
+          searchParams,
+          compareIds,
+          college.id
+        )
+        const isInCompare = compareIds.includes(college.id)
+
+        return (
+          <CollegeCard
+            key={college.id}
+            college={college}
+            listQuery={listQuery}
+            actions={
+              <div className="flex flex-col gap-1">
+                <SaveButton
+                  collegeId={college.id}
+                  isSaved={savedIds?.has(college.id) ?? false}
+                  userId={userId ?? null}
+                />
+                <CompareButton href={compareHref} isActive={isInCompare} />
+              </div>
+            }
+          />
+        )
+      })}
     </div>
   )
 }

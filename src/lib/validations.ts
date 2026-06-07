@@ -24,6 +24,21 @@ export const collegeListSearchParamsSchema = z
     feesMin: z.coerce.number().int().min(0).optional().catch(undefined),
     feesMax: z.coerce.number().int().min(0).optional().catch(undefined),
     sort: z.enum(COLLEGE_SORT_OPTIONS).optional().catch(undefined),
+    compare: z
+      .string()
+      .optional()
+      .catch(undefined)
+      .transform((v) => {
+        if (!v) return [] as number[]
+        return [
+          ...new Set(
+            v
+              .split(",")
+              .map((s) => parseInt(s.trim(), 10))
+              .filter((n) => Number.isInteger(n) && n > 0)
+          ),
+        ].slice(0, 3)
+      }),
   })
   .transform(({ feesMin, feesMax, ...rest }) => {
     const feesRangeIsValid =
@@ -39,3 +54,12 @@ export const collegeListSearchParamsSchema = z
 export type CollegeListSearchParams = z.infer<
   typeof collegeListSearchParamsSchema
 >
+
+export const predictorSearchParamsSchema = z.object({
+  state: z.string().trim().min(1).max(100).optional().catch(undefined),
+  budget: z.coerce.number().int().min(0).optional().catch(undefined),
+  rating: z.coerce.number().min(0).max(5).optional().catch(undefined),
+  placement: z.coerce.number().min(0).max(100).optional().catch(undefined),
+})
+
+export type PredictorSearchParams = z.infer<typeof predictorSearchParamsSchema>
