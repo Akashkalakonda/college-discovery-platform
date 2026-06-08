@@ -14,9 +14,9 @@ import { Separator } from "@/components/ui/separator"
 import { buttonVariants } from "@/components/ui/button"
 
 export const metadata: Metadata = {
-  title: "Compare Colleges | College Discovery Platform",
+  title: "Compare Colleges",
   description:
-    "Compare colleges side-by-side on the College Discovery Platform.",
+    "Compare up to 3 colleges side-by-side on fees, rating, courses, and placement rate.",
 }
 
 type ComparePageProps = {
@@ -107,13 +107,23 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
         <>
           <Separator className="my-10" />
           <section>
-            <h2 className="text-xl font-semibold tracking-tight">
-              Add another college
-            </h2>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Select up to {3 - colleges.length} more college
-              {3 - colleges.length !== 1 && "s"} to compare
-            </p>
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-semibold tracking-tight">
+                  Add another college
+                </h2>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  Select up to {3 - colleges.length} more college
+                  {3 - colleges.length !== 1 && "s"} to compare
+                </p>
+              </div>
+              <Link
+                href="/colleges"
+                className={buttonVariants({ variant: "ghost", size: "sm" })}
+              >
+                Browse all
+              </Link>
+            </div>
             <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {availableColleges.map((college) => (
                 <CollegeCard

@@ -91,3 +91,23 @@ export async function getCollegeStates() {
 
   return rows.map((row) => row.state)
 }
+
+export async function getHomepageStats() {
+  const [collegeCount, courseCount, ratingAgg] = await prisma.$transaction([
+    prisma.college.count(),
+    prisma.course.count(),
+    prisma.college.aggregate({ _avg: { rating: true } }),
+  ])
+  return {
+    collegeCount,
+    courseCount,
+    avgRating: ratingAgg._avg.rating ?? 0,
+  }
+}
+
+export async function getFeaturedColleges() {
+  return prisma.college.findMany({
+    orderBy: [{ rating: "desc" }, { id: "asc" }],
+    take: 3,
+  })
+}

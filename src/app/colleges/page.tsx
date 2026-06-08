@@ -12,8 +12,9 @@ import { CollegePagination } from "@/components/colleges/college-pagination"
 import type { SearchParams } from "@/components/colleges/college-pagination"
 
 export const metadata: Metadata = {
-  title: "Colleges | College Discovery Platform",
-  description: "Browse colleges on the College Discovery Platform.",
+  title: "Colleges",
+  description:
+    "Browse and filter colleges by state, rating, fees, and placement rate.",
 }
 
 type CollegesPageProps = {

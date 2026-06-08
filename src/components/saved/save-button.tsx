@@ -1,7 +1,7 @@
 "use client"
 
 import { useTransition } from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { BookmarkIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
 
@@ -18,10 +18,13 @@ type SaveButtonProps = {
 export function SaveButton({ collegeId, isSaved, userId }: SaveButtonProps) {
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
+  const pathname = usePathname()
 
   function handleClick() {
     if (!userId) {
-      router.push("/api/auth/signin")
+      router.push(
+        `/api/auth/signin?callbackUrl=${encodeURIComponent(pathname)}`
+      )
       return
     }
 

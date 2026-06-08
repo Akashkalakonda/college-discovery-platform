@@ -1,11 +1,12 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react"
 import type { College } from "@prisma/client"
 
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 const feesFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -69,6 +70,17 @@ export function CollegeDetailHeader({
         <p className="text-muted-foreground mt-4 max-w-2xl text-sm leading-relaxed">
           {college.description}
         </p>
+        {college.website && (
+          <a
+            href={college.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4 w-fit")}
+          >
+            Visit website
+            <ExternalLinkIcon className="size-3.5" />
+          </a>
+        )}
       </div>
     </div>
   )

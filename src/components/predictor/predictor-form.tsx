@@ -59,7 +59,10 @@ export function PredictorForm({ states, initialValues }: PredictorFormProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="predictor-state">Preferred State</Label>
-          <Select value={state} onValueChange={(v) => setState(v ?? ANY_STATE_VALUE)}>
+          <Select
+            value={state}
+            onValueChange={(v) => setState(v ?? ANY_STATE_VALUE)}
+          >
             <SelectTrigger id="predictor-state" className="w-full">
               <SelectValue>
                 {(value: string) =>
@@ -99,7 +102,10 @@ export function PredictorForm({ states, initialValues }: PredictorFormProps) {
 
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="predictor-rating">Min Rating</Label>
-          <Select value={rating} onValueChange={(v) => setRating(v ?? ANY_RATING_VALUE)}>
+          <Select
+            value={rating}
+            onValueChange={(v) => setRating(v ?? ANY_RATING_VALUE)}
+          >
             <SelectTrigger id="predictor-rating" className="w-full">
               <SelectValue>
                 {(value: string) =>

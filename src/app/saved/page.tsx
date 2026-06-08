@@ -10,14 +10,15 @@ import { SaveButton } from "@/components/saved/save-button"
 import { Button } from "@/components/ui/button"
 
 export const metadata: Metadata = {
-  title: "Saved Colleges | College Discovery Platform",
-  description: "View your saved colleges on the College Discovery Platform.",
+  title: "Saved Colleges",
+  description: "View and manage the colleges you've saved to your profile.",
+  robots: { index: false },
 }
 
 export default async function SavedPage() {
   const session = await auth()
   const userId = session?.user?.id
-  if (!userId) redirect("/api/auth/signin")
+  if (!userId) redirect("/api/auth/signin?callbackUrl=/saved")
 
   const savedColleges = await getSavedColleges(userId)
 

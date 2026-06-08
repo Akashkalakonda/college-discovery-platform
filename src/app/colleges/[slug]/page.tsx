@@ -21,11 +21,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const college = await getCollegeBySlug(slug)
   if (!college) {
-    return { title: "College not found | College Discovery Platform" }
+    return { title: "College not found" }
   }
   return {
-    title: `${college.name} | College Discovery Platform`,
+    title: college.name,
     description: college.description,
+    openGraph: {
+      title: college.name,
+      description: college.description,
+    },
   }
 }
 

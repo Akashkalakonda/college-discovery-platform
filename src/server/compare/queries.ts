@@ -17,5 +17,6 @@ export async function getComparableColleges(excludeIds: number[]) {
   return prisma.college.findMany({
     where: excludeIds.length > 0 ? { id: { notIn: excludeIds } } : undefined,
     orderBy: [{ rating: "desc" }, { id: "asc" }],
+    take: 9,
   })
 }

@@ -2,19 +2,22 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { ArrowLeftIcon } from "lucide-react"
 
+import { auth } from "@/auth"
 import { predictorSearchParamsSchema } from "@/lib/validations"
 import { computeMatchScore } from "@/lib/predictor"
 import { getCollegeStates } from "@/server/colleges/queries"
+import { getSavedCollegeIds } from "@/server/saved/queries"
 import { getPredictorResults } from "@/server/predictor/queries"
 import { CollegeCard } from "@/components/colleges/college-card"
 import { EmptyState } from "@/components/colleges/empty-state"
 import { PredictorForm } from "@/components/predictor/predictor-form"
+import { SaveButton } from "@/components/saved/save-button"
 import { buttonVariants } from "@/components/ui/button"
 
 export const metadata: Metadata = {
-  title: "College Predictor | College Discovery Platform",
+  title: "College Predictor",
   description:
-    "Find colleges that match your preferences with our rule-based recommendation system.",
+    "Get personalized college recommendations based on your budget, preferred state, and target rating.",
 }
 
 type PredictorPageProps = {
@@ -29,10 +32,17 @@ export default async function PredictorPage({
 
   const hasFilters = Object.values(filters).some((v) => v !== undefined)
 
-  const [states, results] = await Promise.all([
+  const [states, results, session] = await Promise.all([
     getCollegeStates(),
     hasFilters ? getPredictorResults(filters) : Promise.resolve([]),
+    auth(),
   ])
+
+  const userId = session?.user?.id ?? null
+  const savedIds =
+    userId && hasFilters
+      ? await getSavedCollegeIds(userId)
+      : new Set<number>()
 
   const scored = results
     .map((college) => ({
@@ -96,6 +106,13 @@ export default async function PredictorPage({
                     key={college.id}
                     college={college}
                     matchScore={score}
+                    actions={
+                      <SaveButton
+                        collegeId={college.id}
+                        isSaved={savedIds.has(college.id)}
+                        userId={userId}
+                      />
+                    }
                   />
                 ))}
               </div>
