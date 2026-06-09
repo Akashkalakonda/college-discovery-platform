@@ -4,8 +4,8 @@ A production-ready full-stack college discovery and decision-making platform bui
 
 The platform helps students discover colleges, compare options, save favorites, and receive personalized recommendations through an intelligent predictor system.
 
-**Live Demo:** [Add Vercel URL]
-**GitHub Repository:** [Add GitHub URL]
+**Live Demo:** https://college-discovery-platform-three-kohl.vercel.app
+
 
 ---
 
