@@ -288,16 +288,4 @@ Potential future additions:
 
 ---
 
-## 👨‍💻 Author
 
-**Akash Kalakonda**
-
-B.Tech – Artificial Intelligence & Machine Learning
-
-Passionate about Full-Stack Development, Data Science, AI Systems, and Building Production-Ready Applications.
-
----
-
-## 📄 License
-
-This project was developed as part of a Full Stack Engineering internship assessment and portfolio project.
