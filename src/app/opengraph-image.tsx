@@ -6,7 +6,7 @@ export const contentType = "image/png"
 const STATS = [
   { value: "28+", label: "Colleges" },
   { value: "100+", label: "Courses" },
-  { value: "★ 4.3", label: "Avg Rating" },
+  { value: "4.3 / 5", label: "Avg Rating" },
 ]
 
 export default function OpenGraphImage() {

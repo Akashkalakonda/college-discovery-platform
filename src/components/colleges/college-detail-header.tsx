@@ -70,17 +70,21 @@ export function CollegeDetailHeader({
         <p className="text-muted-foreground mt-4 max-w-2xl text-sm leading-relaxed">
           {college.description}
         </p>
-        {college.website && (
-          <a
-            href={college.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-4 w-fit")}
-          >
-            Visit website
-            <ExternalLinkIcon className="size-3.5" />
-          </a>
-        )}
+        {college.website &&
+          /^https?:\/\//.test(college.website) && (
+            <a
+              href={college.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "mt-4 w-fit",
+              )}
+            >
+              Visit website
+              <ExternalLinkIcon className="size-3.5" />
+            </a>
+          )}
       </div>
     </div>
   )

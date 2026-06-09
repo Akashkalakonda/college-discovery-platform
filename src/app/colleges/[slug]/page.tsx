@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 
 import { auth } from "@/auth"
+import { prisma } from "@/lib/prisma"
 import { getCollegeBySlug, getRelatedColleges } from "@/server/colleges/queries"
 import { getSavedCollegeIds } from "@/server/saved/queries"
 import { Separator } from "@/components/ui/separator"
@@ -11,6 +12,15 @@ import { CollegeReviewList } from "@/components/colleges/college-review-list"
 import { CollegeCard } from "@/components/colleges/college-card"
 import { SaveButton } from "@/components/saved/save-button"
 import { CompareButton } from "@/components/compare/compare-button"
+
+export const dynamicParams = false
+
+export async function generateStaticParams() {
+  const colleges = await prisma.college.findMany({
+    select: { slug: true },
+  })
+  return colleges.map((c) => ({ slug: c.slug }))
+}
 
 type Props = {
   params: Promise<{ slug: string }>

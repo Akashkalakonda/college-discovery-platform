@@ -6,10 +6,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl =
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
 
-  const colleges = await prisma.college.findMany({
-    select: { slug: true, updatedAt: true },
-    orderBy: { id: "asc" },
-  })
+  let colleges: { slug: string; updatedAt: Date }[] = []
+  try {
+    colleges = await prisma.college.findMany({
+      select: { slug: true, updatedAt: true },
+      orderBy: { id: "asc" },
+    })
+  } catch {
+    // If DB is unavailable, serve static routes only
+  }
 
   const now = new Date()
 
