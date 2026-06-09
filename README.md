@@ -1,77 +1,249 @@
-# College Discovery Platform
+# 🎓 College Discovery Platform
 
-Foundation for a college discovery and comparison platform built with Next.js App Router, Prisma, Auth.js, and shadcn/ui.
+A production-ready full-stack college discovery and decision-making platform built with **Next.js 15**, **TypeScript**, **Prisma**, **PostgreSQL**, and **Auth.js**.
 
-This repository currently contains infrastructure only. Feature pages, business APIs, persisted comparison tables, and the future Predictor Tool are intentionally not implemented.
+The platform helps students discover colleges, compare options, save favorites, and receive personalized recommendations through an intelligent predictor system.
 
-## Tech Stack
+**Live Demo:** [Add Vercel URL]
+**GitHub Repository:** [Add GitHub URL]
 
-- Next.js 15 App Router
-- TypeScript
-- Tailwind CSS
-- shadcn/ui
-- Prisma
-- Neon PostgreSQL
-- Auth.js v5 / NextAuth
-- Google OAuth
-- Zod
+---
 
-## Prerequisites
+## 🚀 Features
 
-- Node.js 18.18 or newer
-- npm
-- Neon PostgreSQL database
-- Google OAuth credentials
+### 🔍 College Search & Discovery
 
-## Setup
+* Search colleges by name
+* Filter by state, rating, and fees
+* Sort by rating, fees, and name
+* Server-side pagination
+* URL-driven search state for shareable links
 
-1. Install dependencies:
+### 🏫 College Detail Pages
 
-   ```bash
-   npm install
-   ```
+Each college includes:
 
-2. Copy the example environment file:
+* Overview and description
+* Courses offered
+* Placement statistics
+* Student reviews
+* Official website links
+* Related college recommendations
 
-   ```bash
-   cp .env.example .env
-   ```
+### ⚖️ Compare Colleges
 
-3. Fill in `.env` with Neon and Google OAuth values.
+Compare up to 3 colleges side-by-side based on:
 
-4. Generate the Auth.js secret:
+* Fees
+* Ratings
+* Placements
+* Location
+* Available courses
 
-   ```bash
-   npx auth secret
-   ```
+Comparison state is URL-driven and fully shareable.
 
-5. Generate the Prisma client:
+### 🎯 College Predictor
 
-   ```bash
-   npm run prisma:generate
-   ```
+Students can receive recommended colleges based on:
 
-6. Run the initial migration:
+* Budget
+* Rating preferences
+* Placement expectations
+* Location preferences
 
-   ```bash
-   npm run prisma:migrate -- --name init
-   ```
+Results are ranked using a custom match-scoring algorithm.
 
-7. Seed the database:
+### ❤️ Saved Colleges
 
-   ```bash
-   npm run db:seed
-   ```
+Authenticated users can:
 
-8. Start the development server:
+* Sign in with Google
+* Save favorite colleges
+* Manage saved colleges
+* Access bookmarks across sessions
 
-   ```bash
-   npm run dev
-   ```
+### 🔐 Authentication
 
-The app runs at `http://localhost:3000`.
+* Google OAuth
+* Database-backed sessions
+* Protected routes
+* Secure server-side authorization checks
 
-## Database Commands
+### 📱 Responsive Experience
+
+* Mobile-friendly navigation
+* Responsive layouts
+* Accessible UI components
+* Dark mode support
+
+---
+
+## 🏗️ Tech Stack
+
+### Frontend
+
+* Next.js 15 (App Router)
+* React
+* TypeScript
+* Tailwind CSS
+* shadcn/ui
+
+### Backend
+
+* Next.js Server Actions
+* Auth.js v5
+* Prisma ORM
+* Zod Validation
+
+### Database
+
+* PostgreSQL
+* Neon Database
+
+### Deployment
+
+* Vercel
+
+---
+
+## 📂 Architecture Highlights
+
+### Server Components First
+
+The application uses React Server Components wherever possible to reduce client-side JavaScript and improve performance.
+
+### URL-Driven State
+
+Filters, sorting, pagination, and comparison selections are encoded in the URL, enabling:
+
+* Shareable links
+* Browser history support
+* Deep linking
+* Bookmarkable searches
+
+### Type-Safe Database Access
+
+Prisma provides:
+
+* Type-safe queries
+* Database migrations
+* Relational modeling
+* Schema-driven development
+
+### Robust Validation
+
+All incoming search parameters and user inputs are validated using Zod.
+
+Malformed URLs never crash the application and gracefully fall back to safe defaults.
+
+### Authentication Security
+
+* HTTP-only session cookies
+* Server-side route protection
+* Auth checks on all mutations
+* Google OAuth integration
+
+---
+
+## 📊 Database Schema
+
+Core entities:
+
+* User
+* Session
+* Account
+* College
+* Course
+* Review
+* SavedCollege
+
+Relationships are managed through Prisma and PostgreSQL.
+
+---
+
+## 🛡️ Reliability & Production Features
+
+* Error boundaries
+* Loading states
+* Custom 404 page
+* Custom authentication error page
+* Security headers
+* Dynamic sitemap generation
+* Robots.txt configuration
+* Open Graph metadata
+* Twitter card metadata
+* SEO-friendly routing
+
+---
+
+## ⚡ Local Development
+
+### Prerequisites
+
+* Node.js 18+
+* PostgreSQL (or Neon account)
+* Google OAuth credentials
+
+### Installation
+
+Clone the repository:
+
+```bash
+git clone <repository-url>
+cd college-discovery-platform
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create environment variables:
+
+```bash
+cp .env.example .env
+```
+
+Generate Auth.js secret:
+
+```bash
+npx auth secret
+```
+
+Generate Prisma Client:
+
+```bash
+npm run prisma:generate
+```
+
+Run migrations:
+
+```bash
+npm run prisma:migrate
+```
+
+Seed database:
+
+```bash
+npm run db:seed
+```
+
+Start development server:
+
+```bash
+npm run dev
+```
+
+Application runs at:
+
+```text
+http://localhost:3000
+```
+
+---
+
+## 🗄️ Database Commands
 
 ```bash
 npm run prisma:generate
@@ -82,13 +254,50 @@ npm run db:reset
 npm run db:studio
 ```
 
-## Architecture Notes
+---
 
-- Google OAuth is the only configured authentication provider.
-- Credentials auth, password storage, and password hashing are not included.
-- Auth.js configuration lives in `src/auth.ts`.
-- Prisma access is centralized through `src/lib/prisma.ts`.
-- Comparison should remain URL-based, for example `/compare?ids=1,2,3`.
-- No `CompareSet` or persisted comparison models are present.
-- The Predictor Tool is future-only and should be added later as a separate feature module.
-- Seed data is generated, realistic test data and is not an official college dataset.
+## 🌐 Environment Variables
+
+Required variables:
+
+```env
+DATABASE_URL=
+DIRECT_URL=
+
+AUTH_SECRET=
+
+AUTH_GOOGLE_ID=
+AUTH_GOOGLE_SECRET=
+
+AUTH_URL=
+NEXT_PUBLIC_APP_URL=
+```
+
+---
+
+## 📈 Future Enhancements
+
+Potential future additions:
+
+* College discussion forums
+* Admission predictor using ML models
+* Email notifications
+* Advanced ranking systems
+* Personalized dashboards
+* Multi-provider authentication
+
+---
+
+## 👨‍💻 Author
+
+**Akash Kalakonda**
+
+B.Tech – Artificial Intelligence & Machine Learning
+
+Passionate about Full-Stack Development, Data Science, AI Systems, and Building Production-Ready Applications.
+
+---
+
+## 📄 License
+
+This project was developed as part of a Full Stack Engineering internship assessment and portfolio project.
